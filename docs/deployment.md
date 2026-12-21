@@ -22,4 +22,4 @@ Node.js 24와 pnpm 11.24.0 기준이다.
 
 ## Vercel
 
-프레임워크는 Vite, 빌드 명령은 pnpm build, 출력 디렉터리는 dist다. GitHub 저장소를 연결해 자동 배포할 수 있다. 프라이빗 GitHub 저장소와 배포 URL의 접근 권한은 별개다. 실제 배포 주소, 프로젝트 소유 팀, 운영 위블 등록 여부는 확인 후 기록한다.
+프레임워크는 Vite, 빌드 명령은 pnpm build, 출력 디렉터리는 dist다. GitHub 저장소를 연결해 자동 배포할 수 있다. 프라이빗 GitHub 저장소와 배포 URL의 접근 권한은 별개다. 프로덕션 주소는 https://wibble-quit.vercel.app 이고 Vercel 프로젝트는 O2's projects 팀의 wibble-quit이다. 현재는 CLI 직접 배포이며 Git 푸시 자동 배포는 연결되지 않았다. 운영 위블 등록 여부는 확인되지 않았다.
