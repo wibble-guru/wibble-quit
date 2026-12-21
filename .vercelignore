@@ -1,0 +1,10 @@
+.git
+.claude
+.agents
+AGENTS.md
+.env*
+node_modules
+dist
+*.tsbuildinfo
+src/assets/team.webp
+src/assets/team-sketch.webp
