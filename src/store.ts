@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { step, start, type Action, type Run } from './engine';
-type Store = { run: Run; act: (action: Action) => void; reset: () => void };
+type Store = { run: Run; act: (action: Action) => void };
 export const useGame = create<Store>((set, get) => ({
   run: start,
   act(action) {
@@ -9,5 +9,4 @@ export const useGame = create<Store>((set, get) => ({
     if (previous === run) return;
     set({ run });
   },
-  reset: () => set({ run: start }),
 }));

@@ -1349,7 +1349,11 @@ footer button {
   box-shadow: 0 -4px 14px #1b2c4010;
   flex: none;
 }
-.stage .result-actions button {
+.stage .result-actions button,
+.stage .result-actions a {
+  padding: 0;
+  white-space: nowrap;
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1364,6 +1368,40 @@ footer button {
 .stage .result-actions .primary {
   background: #254f9c;
   color: #fff;
+}
+.card-preview {
+  width: min(90vw, 400px, 60dvh);
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  background: white;
+  border-radius: 16px;
+  color: #1d2d46;
+  text-align: center;
+  margin: auto;
+}
+.card-preview::backdrop {
+  background: #0c1422c4;
+}
+.card-preview img {
+  width: 100%;
+  display: block;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+.card-preview p {
+  font-size: 13px;
+  margin: 10px 0;
+}
+.share-notice textarea {
+  display: block;
+  width: 100%;
+  user-select: text;
+}
+@media (max-width: 359px) {
+  .result-actions svg {
+    display: none;
+  }
 }
 .share-notice:empty {
   display: none;

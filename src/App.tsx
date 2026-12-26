@@ -1,4 +1,7 @@
 import {
+  Download,
+  Link2,
+  Share2,
   BatteryFull,
   Signal,
   Wifi,
@@ -14,7 +17,7 @@ import {
   X,
   CheckCheck,
 } from 'lucide-preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   available,
   choices,
@@ -28,7 +31,9 @@ import {
 } from './engine';
 import { Manual, Gallery, showGallery } from './Manual';
 import { useGame } from './store';
-import { game } from './wibble';
+import { metric } from './wibble';
+import { resultCard } from './resultCard';
+import { shareResult } from './shareResult';
 
 function changes(s: Run, c: Choice) {
   if (!available(s, c)) return '잔액 또는 내 편이 부족해요';
@@ -49,19 +54,34 @@ function changes(s: Run, c: Choice) {
 function Result({ run }: { run: Run }) {
   const { title, intro, summary } = report(run);
   const [notice, setNotice] = useState('');
-  const reset = useGame((s) => s.reset);
-  async function share() {
-    if (run.ending && game.sendResult('quit-' + run.ending, report(run))) return;
-    const text = '[퇴사 버튼] ' + title + '\n' + summary;
+  const [image, setImage] = useState('');
+  const [manual, setManual] = useState('');
+  const [busy, setBusy] = useState(false);
+  const preview = useRef<HTMLDialogElement>(null);
+  async function save() {
+    setBusy(true);
+    setNotice('');
     try {
-      if (navigator.share) await navigator.share({ text });
-      else {
-        await navigator.clipboard.writeText(text);
-        setNotice('결과를 복사했어요.');
-      }
-    } catch (e) {
-      if (!(e instanceof Error && e.name === 'AbortError'))
-        setNotice('위 결과를 길게 눌러 복사해 주세요.');
+      if (!image) setImage(await resultCard(run));
+      preview.current?.showModal();
+    } catch {
+      setNotice('카드를 만들지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function share(linkOnly: boolean) {
+    setNotice('');
+    setManual('');
+    setBusy(true);
+    try {
+      const outcome = await shareResult('[퇴사 버튼] ' + title + '\n' + summary, linkOnly);
+      if (!outcome) return;
+      if (outcome.kind) metric({ kind: outcome.kind, refCode: outcome.refCode });
+      else setManual(outcome.manual);
+      setNotice(outcome.notice);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -154,13 +174,39 @@ function Result({ run }: { run: Run }) {
         </div>
       </div>
       <div className="result-actions">
-        <button onClick={reset}>다시 하기</button>
-        <button className="primary" onClick={share}>
-          결과 공유 <ArrowRight size={16} />
+        <button disabled={busy} onClick={save}>
+          <Download size={16} />
+          카드 저장
+        </button>
+        <button disabled={busy} className="primary" onClick={() => share(false)}>
+          <Share2 size={16} />
+          공유하기
+        </button>
+        <button disabled={busy} onClick={() => share(true)}>
+          <Link2 size={16} />
+          링크 복사
         </button>
       </div>
+      <dialog className="card-preview" ref={preview} aria-label="인사 기록 카드">
+        {image && <img src={image} alt={intro + ' · ' + title} />}
+        <p>이미지를 길게 눌러 저장할 수도 있어요.</p>
+        <div className="result-actions">
+          <button onClick={() => preview.current?.close()}>닫기</button>
+          <a className="primary" href={image} download={'퇴사-버튼-' + run.ending + '.png'}>
+            이미지 저장
+          </a>
+        </div>
+      </dialog>
       <div className="share-notice" role="status">
         {notice}
+        {manual && (
+          <textarea
+            aria-label="직접 복사할 내용"
+            readOnly
+            value={manual}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+        )}
       </div>
     </article>
   );
@@ -266,12 +312,24 @@ export function App() {
   }
   const final = s.day === 14;
   const [intro, setIntro] = useState(true);
+  useEffect(() => {
+    if (!showGallery) metric({ kind: 'READY' });
+  }, []);
+  useEffect(() => {
+    if (s.ending) metric({ kind: 'COMPLETE', resultCode: 'quit-' + s.ending });
+  }, [s.ending]);
   if (showGallery) return <Gallery />;
   if (intro)
     return (
       <main className="stage intro">
         <div className="office" aria-hidden="true" />
-        <Manual initial onClose={() => setIntro(false)} />
+        <Manual
+          initial
+          onClose={() => {
+            metric({ kind: 'START' });
+            setIntro(false);
+          }}
+        />
       </main>
     );
   return (
