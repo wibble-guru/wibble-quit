@@ -13,8 +13,8 @@ Node.js 24와 pnpm 11.24.0 기준. pnpm install --frozen-lockfile 후 pnpm dev�
 ## 구조
 
 - src/engine.ts에 요일별 선택과 판정, 결과 문구가 있다.
-- src/store.ts에서 Zustand로 한 판을 관리한다. 결과 화면에서 공유를 선택하면 위블에 결과를 전달한다.
-- src/App.tsx에서 메신저와 사직서, 단독 실행용 결과를 표시한다.
+- src/store.ts에서 Zustand로 한 판을 관리한다. 결과 화면에서 인사 기록 카드를 저장하고 결과를 공유하거나 테스트 주소만 복사할 수 있다.
+- src/App.tsx에서 메신저와 사직서, 게임 내부 결과를 표시한다.
 - 게임 식별자는 quit이다. 결과 식별자는 quit-와 엔딩 키를 조합한다. 15개 엔딩의 원본은 src/engine.ts다. 운영 등록과 배포는 별도다.
 
 ## 가로형과 세로형
